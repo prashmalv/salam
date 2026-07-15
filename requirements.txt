@@ -1,0 +1,41 @@
+# --- Core RAG / API ---
+fastapi==0.115.0
+uvicorn[standard]==0.30.6
+pydantic==2.9.2
+pydantic-settings==2.5.2
+python-dotenv==1.0.1
+
+# --- Azure OpenAI ---
+openai==1.51.0
+azure-identity==1.18.0
+
+# --- Vector store (pgvector on PostgreSQL) ---
+psycopg[binary]==3.2.3
+pgvector==0.3.5
+
+# --- Source database connectors ---
+SQLAlchemy==2.0.35
+PyMySQL==1.1.1          # MySQL
+# psycopg above also serves as the PostgreSQL source connector
+
+# --- Document / PDF ingestion ---
+pypdf==5.0.1
+pdfplumber==0.11.4     # better table/layout extraction
+python-docx==1.1.2     # optional: .docx notices
+
+# --- Web crawling ---
+httpx==0.27.2
+beautifulsoup4==4.12.3
+lxml==5.3.0
+trafilatura==1.12.2    # clean main-content extraction
+
+# --- Text splitting / utils ---
+langchain-text-splitters==0.3.0
+tiktoken==0.8.0
+tenacity==9.0.0        # retries on API calls
+
+# --- Fine-tuning dataset prep ---
+pandas==2.2.3
+
+# --- Tests ---
+pytest==8.3.3

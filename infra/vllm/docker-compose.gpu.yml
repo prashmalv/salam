@@ -1,0 +1,55 @@
+# GPU serving stack: Mistral-7B (vLLM) + bge-m3 embeddings (HF TEI).
+# Run this ON the Azure GPU VM. Requires NVIDIA driver + nvidia-container-toolkit.
+#
+#   export HF_TOKEN=hf_xxx        # optional; Mistral-7B-Instruct-v0.3 is ungated
+#   docker compose -f infra/vllm/docker-compose.gpu.yml up -d
+#
+# Endpoints exposed on the VM's private IP:
+#   vLLM  (chat)       -> http://<vm-ip>:8000/v1
+#   TEI   (embeddings) -> http://<vm-ip>:8080/v1
+services:
+  vllm:
+    image: vllm/vllm-openai:latest
+    command: >
+      --model mistralai/Mistral-7B-Instruct-v0.3
+      --dtype bfloat16
+      --max-model-len 8192
+      --gpu-memory-utilization 0.85
+    environment:
+      HUGGING_FACE_HUB_TOKEN: ${HF_TOKEN:-}
+    ports:
+      - "8000:8000"
+    volumes:
+      - hf-cache:/root/.cache/huggingface
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
+    # For a fine-tuned adapter, replace command with:
+    #   --model mistralai/Mistral-7B-Instruct-v0.3 --enable-lora
+    #   --lora-modules msme=/adapters/mistral-msme
+    # and mount:  - ./adapters:/adapters:ro   (then call model "msme")
+
+  tei:
+    image: ghcr.io/huggingface/text-embeddings-inference:1.5
+    command: --model-id BAAI/bge-m3
+    environment:
+      HUGGING_FACE_HUB_TOKEN: ${HF_TOKEN:-}
+    ports:
+      - "8080:80"
+    volumes:
+      - tei-cache:/data
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
+
+volumes:
+  hf-cache:
+  tei-cache:

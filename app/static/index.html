@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>MSME Assistant</title>
+<style>
+  :root {
+    --bg: #f7f7f8;
+    --panel: #ffffff;
+    --sidebar: #171923;
+    --sidebar-text: #cbd5e0;
+    --accent: #2b6cb0;
+    --accent-2: #1a4e8a;
+    --user-bubble: #2b6cb0;
+    --bot-bubble: #ffffff;
+    --border: #e2e8f0;
+    --text: #1a202c;
+    --muted: #718096;
+    --shadow: 0 1px 3px rgba(0,0,0,.08);
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body {
+    font-family: -apple-system, "Segoe UI", Roboto, "Noto Sans", "Noto Sans Devanagari", Arial, sans-serif;
+    background: var(--bg); color: var(--text);
+    display: flex; height: 100vh; overflow: hidden;
+  }
+
+  /* Sidebar */
+  .sidebar {
+    width: 260px; background: var(--sidebar); color: var(--sidebar-text);
+    display: flex; flex-direction: column; padding: 16px; flex-shrink: 0;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 700;
+           color: #fff; font-size: 16px; margin-bottom: 6px; }
+  .brand .logo { width: 30px; height: 30px; border-radius: 8px;
+    background: linear-gradient(135deg,#4299e1,#2b6cb0); display:flex;
+    align-items:center; justify-content:center; font-size:16px; }
+  .brand small { display:block; font-weight:400; color:#a0aec0; font-size:11px; }
+  .newchat {
+    margin-top: 16px; padding: 10px 12px; border: 1px solid #2d3748;
+    border-radius: 8px; cursor: pointer; color: #fff; font-size: 14px;
+    display: flex; align-items: center; gap: 8px; background: transparent;
+  }
+  .newchat:hover { background: #2d3748; }
+  .side-note { margin-top: auto; font-size: 11px; color: #718096; line-height: 1.5; }
+  .lang-toggle { margin-top: 14px; display:flex; gap:6px; }
+  .lang-toggle button {
+    flex:1; padding:6px; font-size:12px; border-radius:6px; cursor:pointer;
+    border:1px solid #2d3748; background:transparent; color:#cbd5e0;
+  }
+  .lang-toggle button.active { background: var(--accent); color:#fff; border-color:var(--accent); }
+
+  /* Main */
+  .main { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+  .topbar {
+    padding: 12px 20px; border-bottom: 1px solid var(--border);
+    background: var(--panel); font-weight: 600; font-size: 15px;
+    display:flex; align-items:center; justify-content:space-between;
+  }
+  .status-dot { width:8px; height:8px; border-radius:50%; background:#a0aec0; display:inline-block; margin-right:6px; }
+  .status-dot.ok { background:#38a169; }
+  .status-dot.err { background:#e53e3e; }
+  .status-txt { font-size:12px; color:var(--muted); font-weight:400; }
+
+  .chat { flex: 1; overflow-y: auto; padding: 24px 0; }
+  .chat-inner { max-width: 780px; margin: 0 auto; padding: 0 20px; }
+
+  .welcome { text-align:center; margin-top: 8vh; color: var(--muted); }
+  .welcome h1 { color: var(--text); font-size: 26px; margin-bottom: 8px; }
+  .suggestions { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:28px; }
+  .suggestion {
+    text-align:left; padding:14px 16px; border:1px solid var(--border);
+    border-radius:12px; background:var(--panel); cursor:pointer; font-size:14px;
+    color:var(--text); box-shadow:var(--shadow); transition:.15s;
+  }
+  .suggestion:hover { border-color: var(--accent); transform: translateY(-1px); }
+  .suggestion small { display:block; color:var(--muted); margin-top:4px; font-size:12px; }
+
+  .msg { display: flex; gap: 12px; margin-bottom: 22px; }
+  .avatar {
+    width: 32px; height: 32px; border-radius: 8px; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center; font-size: 15px; color:#fff;
+  }
+  .avatar.user { background: #4a5568; }
+  .avatar.bot { background: linear-gradient(135deg,#4299e1,#2b6cb0); }
+  .bubble-wrap { flex: 1; min-width: 0; }
+  .role { font-size: 12px; color: var(--muted); margin-bottom: 4px; font-weight:600; }
+  .bubble {
+    background: var(--bot-bubble); border: 1px solid var(--border);
+    padding: 12px 16px; border-radius: 12px; line-height: 1.6;
+    white-space: pre-wrap; word-wrap: break-word; box-shadow: var(--shadow);
+  }
+  .msg.user .bubble { background: var(--user-bubble); color:#fff; border-color: var(--user-bubble); }
+
+  .sources { margin-top: 10px; }
+  .sources-title { font-size: 12px; color: var(--muted); margin-bottom: 6px; font-weight:600; }
+  .source-chip {
+    display:inline-flex; align-items:center; gap:6px; font-size:12px;
+    background:#edf2f7; border:1px solid var(--border); border-radius:20px;
+    padding:4px 10px; margin:0 6px 6px 0; color:var(--text); text-decoration:none;
+  }
+  .source-chip:hover { background:#e2e8f0; }
+  .source-chip .n { background:var(--accent); color:#fff; border-radius:50%;
+    width:16px; height:16px; display:inline-flex; align-items:center; justify-content:center; font-size:10px; }
+  .source-chip .badge { font-size:10px; color:var(--muted); }
+
+  .typing span {
+    display:inline-block; width:7px; height:7px; margin-right:3px; border-radius:50%;
+    background:var(--muted); animation: blink 1.2s infinite both;
+  }
+  .typing span:nth-child(2){ animation-delay:.2s; } .typing span:nth-child(3){ animation-delay:.4s; }
+  @keyframes blink { 0%,80%,100%{opacity:.2;} 40%{opacity:1;} }
+
+  /* Composer */
+  .composer { border-top: 1px solid var(--border); background: var(--panel); padding: 14px 20px; }
+  .composer-inner { max-width: 780px; margin: 0 auto; display:flex; gap:10px; align-items:flex-end; }
+  textarea {
+    flex:1; resize:none; border:1px solid var(--border); border-radius:12px;
+    padding:12px 14px; font-size:15px; font-family:inherit; max-height:160px; outline:none;
+    line-height:1.5;
+  }
+  textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(43,108,176,.1); }
+  .send {
+    background: var(--accent); color:#fff; border:none; border-radius:12px;
+    width:44px; height:44px; font-size:18px; cursor:pointer; flex-shrink:0;
+    display:flex; align-items:center; justify-content:center;
+  }
+  .send:hover { background: var(--accent-2); }
+  .send:disabled { opacity:.5; cursor:not-allowed; }
+  .disclaimer { max-width:780px; margin:8px auto 0; font-size:11px; color:var(--muted); text-align:center; }
+
+  @media (max-width: 720px) { .sidebar { display:none; } .suggestions { grid-template-columns:1fr; } }
+</style>
+</head>
+<body>
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="logo">🏛️</div>
+      <div>MSME Assistant<small>Ministry of MSME</small></div>
+    </div>
+    <button class="newchat" onclick="newChat()">＋ New chat / नई बातचीत</button>
+    <div class="lang-toggle">
+      <button id="lang-en" class="active" onclick="setLang('en')">English</button>
+      <button id="lang-hi" onclick="setLang('hi')">हिंदी</button>
+    </div>
+    <div class="side-note">
+      Answers are grounded on official MSME databases, documents and portals.<br><br>
+      उत्तर आधिकारिक MSME स्रोतों पर आधारित हैं। कृपया कार्रवाई से पहले आधिकारिक अधिसूचना सत्यापित करें।
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="topbar">
+      <span>MSME Department Assistant</span>
+      <span><span id="dot" class="status-dot"></span><span id="status" class="status-txt">connecting…</span></span>
+    </div>
+
+    <div class="chat" id="chat">
+      <div class="chat-inner" id="chatInner">
+        <div class="welcome" id="welcome">
+          <h1>MSME सहायक में आपका स्वागत है</h1>
+          <p>Ask about schemes, registration, application status, and policies.<br>
+             योजनाओं, पंजीकरण, आवेदन स्थिति और नीतियों के बारे में पूछें।</p>
+          <div class="suggestions" id="suggestions"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="composer">
+      <div class="composer-inner">
+        <textarea id="input" rows="1" placeholder="Type your question…  /  अपना प्रश्न लिखें…"
+                  onkeydown="onKey(event)" oninput="autosize(this)"></textarea>
+        <button class="send" id="sendBtn" onclick="send()">➤</button>
+      </div>
+      <div class="disclaimer">
+        MSME Assistant can make mistakes. Verify important details with the official notification.
+      </div>
+    </div>
+  </main>
+
+<script>
+  const API = ""; // same origin as this page
+  let lang = "en";
+  let busy = false;
+
+  const SUGGESTIONS = {
+    en: [
+      ["What is the eligibility for the CGTMSE scheme?", "Credit guarantee eligibility"],
+      ["How do I register on the Udyam portal?", "Udyam registration steps"],
+      ["What documents are needed for a new MSME registration?", "Required documents"],
+      ["What is the status of my application?", "Application status"],
+    ],
+    hi: [
+      ["CGTMSE योजना की पात्रता क्या है?", "क्रेडिट गारंटी पात्रता"],
+      ["उद्यम पोर्टल पर पंजीकरण कैसे करें?", "उद्यम पंजीकरण"],
+      ["नए MSME पंजीकरण के लिए कौन से दस्तावेज़ चाहिए?", "आवश्यक दस्तावेज़"],
+      ["मेरे आवेदन की स्थिति क्या है?", "आवेदन स्थिति"],
+    ],
+  };
+
+  function renderSuggestions() {
+    const box = document.getElementById("suggestions");
+    box.innerHTML = "";
+    SUGGESTIONS[lang].forEach(([q, label]) => {
+      const el = document.createElement("button");
+      el.className = "suggestion";
+      el.innerHTML = `${q}<small>${label}</small>`;
+      el.onclick = () => { document.getElementById("input").value = q; send(); };
+      box.appendChild(el);
+    });
+  }
+
+  function setLang(l) {
+    lang = l;
+    document.getElementById("lang-en").classList.toggle("active", l === "en");
+    document.getElementById("lang-hi").classList.toggle("active", l === "hi");
+    renderSuggestions();
+  }
+
+  function autosize(t) { t.style.height = "auto"; t.style.height = Math.min(t.scrollHeight, 160) + "px"; }
+  function onKey(e) { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); send(); } }
+  function newChat() { document.getElementById("chatInner").innerHTML = ""; location.reload(); }
+
+  function esc(s) { const d = document.createElement("div"); d.textContent = s; return d.innerHTML; }
+
+  function addMessage(role, text) {
+    const welcome = document.getElementById("welcome");
+    if (welcome) welcome.remove();
+    const inner = document.getElementById("chatInner");
+    const wrap = document.createElement("div");
+    wrap.className = "msg " + role;
+    wrap.innerHTML = `
+      <div class="avatar ${role}">${role === "user" ? "🙂" : "🏛️"}</div>
+      <div class="bubble-wrap">
+        <div class="role">${role === "user" ? "You" : "MSME Assistant"}</div>
+        <div class="bubble">${text}</div>
+      </div>`;
+    inner.appendChild(wrap);
+    scrollDown();
+    return wrap.querySelector(".bubble-wrap");
+  }
+
+  function typingIndicator() {
+    const inner = document.getElementById("chatInner");
+    const wrap = document.createElement("div");
+    wrap.className = "msg bot"; wrap.id = "typing";
+    wrap.innerHTML = `
+      <div class="avatar bot">🏛️</div>
+      <div class="bubble-wrap"><div class="role">MSME Assistant</div>
+        <div class="bubble typing"><span></span><span></span><span></span></div></div>`;
+    inner.appendChild(wrap); scrollDown();
+  }
+  function removeTyping() { const t = document.getElementById("typing"); if (t) t.remove(); }
+  function scrollDown() { const c = document.getElementById("chat"); c.scrollTop = c.scrollHeight; }
+
+  function renderSources(container, sources) {
+    if (!sources || !sources.length) return;
+    const box = document.createElement("div");
+    box.className = "sources";
+    let html = `<div class="sources-title">Sources / स्रोत</div>`;
+    sources.forEach(s => {
+      const ref = s.reference || "";
+      const isUrl = /^https?:\/\//.test(ref);
+      const inner = `<span class="n">${s.n}</span> ${esc(s.title || ref)} <span class="badge">${s.type}</span>`;
+      html += isUrl
+        ? `<a class="source-chip" href="${esc(ref)}" target="_blank" rel="noopener">${inner}</a>`
+        : `<span class="source-chip">${inner}</span>`;
+    });
+    box.innerHTML = html;
+    container.appendChild(box);
+  }
+
+  async function send() {
+    const input = document.getElementById("input");
+    const q = input.value.trim();
+    if (!q || busy) return;
+    busy = true; document.getElementById("sendBtn").disabled = true;
+    addMessage("user", esc(q));
+    input.value = ""; autosize(input);
+    typingIndicator();
+
+    try {
+      const res = await fetch(API + "/chat", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ question: q }),
+      });
+      removeTyping();
+      if (!res.ok) {
+        const err = await res.text();
+        addMessage("bot", "⚠️ Error: " + esc(err));
+      } else {
+        const data = await res.json();
+        const wrap = addMessage("bot", esc(data.answer || "(no answer)"));
+        renderSources(wrap, data.sources);
+      }
+    } catch (e) {
+      removeTyping();
+      addMessage("bot", "⚠️ Could not reach the server. Is the API running?  " + esc(String(e)));
+    } finally {
+      busy = false; document.getElementById("sendBtn").disabled = false;
+      scrollDown();
+    }
+  }
+
+  async function checkHealth() {
+    const dot = document.getElementById("dot");
+    const txt = document.getElementById("status");
+    try {
+      const r = await fetch(API + "/health");
+      const d = await r.json();
+      if (d.status === "ok") {
+        dot.className = "status-dot ok";
+        txt.textContent = `Online · ${d.indexed_chunks} indexed`;
+      } else {
+        dot.className = "status-dot err";
+        txt.textContent = d.detail || "degraded";
+      }
+    } catch {
+      dot.className = "status-dot err"; txt.textContent = "offline";
+    }
+  }
+
+  renderSuggestions();
+  checkHealth();
+</script>
+</body>
+</html>

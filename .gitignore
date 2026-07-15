@@ -1,0 +1,22 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+env/
+
+# Env & secrets
+.env
+*.pem
+*.key
+
+# Data & artifacts
+data/raw/
+data/processed/
+*.log
+finetune/datasets/*.jsonl
+!finetune/datasets/.gitkeep
+
+# OS
+.DS_Store
